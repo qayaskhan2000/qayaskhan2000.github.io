@@ -132,6 +132,7 @@
       <div class="box">📺 <b>SANIO 4K TV for TV</b><code>qayaskhan2000.github.io/tv</code><p>Type it in the Downloader app on your TV.</p></div>
       <div class="box">📱 <b>SANIO 4K TV for phone</b><code>qayaskhan2000.github.io/phone</code><p>Open it in Chrome on your phone.</p></div>
       <div class="box">🧾 <b>SANIO POS</b><code>qayaskhan2000.github.io/pos</code><p>Open it on the shop's phone or tablet.</p></div>
+      <div class="box">💻 <b>Sanio Android TV (PC)</b><code>qayaskhan2000.github.io/iso</code><p>Downloads the ISO for a USB stick.</p></div>
     </div>
   </div>
 </section>
@@ -177,11 +178,15 @@ const APPS = [
   },
   {
     id: 'sanio-os', cat: 'os', name: 'Sanio Android TV', kind: 'Android TV for 64-bit PCs and mini PCs',
-    icon: 'icons/sanio-os.svg', badges: ['PC', 'Mini PC', 'Android 14'], soon: true,
+    icon: 'icons/sanio-os.svg', badges: ['PC', 'Mini PC', 'Android 14', 'Free'],
     text: 'Turn an old PC or Chromebox into a TV box: TV home screen, app stores, SmartTube, Kodi and SANIO 4K TV built in.',
-    points: ['Based on LineageOS 21 (Android 14)', 'Aurora Store and F-Droid for apps', 'Install from a USB stick', 'No Google account needed'],
+    points: ['Based on LineageOS 21 (Android 14)', 'Aurora Store and F-Droid for apps', 'Write to a USB stick with Rufus or balenaEtcher, then install', 'No Google account needed'],
     repo: null,
-    downloads: [ { label: '⏳ Coming soon', primary: true } ]
+    fixed: { version: 'Version 1.4 (Open edition) · ISO, 3 GB' },
+    downloads: [
+      { label: '⬇ Download ISO', primary: true, href: 'https://archive.org/download/sanio-android-tv-open-1.4/Sanio-Android-TV-Open-1.4-x86_64.iso' }
+    ],
+    more: { label: 'Details', href: 'https://archive.org/details/sanio-android-tv-open-1.4' }
   }
 ];
 
@@ -210,7 +215,7 @@ function card(app, cat) {
     <div class="badges">${cat ? `<span class="badge new">${cat.label}</span>` : ''}${app.soon ? '<span class="badge soon">Coming soon</span>' : ''}${app.badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>
     <p>${app.text}</p>
     <ul>${app.points.map(p => `<li>${p}</li>`).join('')}</ul>
-    <div class="version" id="v-${app.id}">${app.soon ? 'Being tested' : 'Checking the newest version…'}${app.note ? ' · ' + app.note : ''}</div>
+    <div class="version" id="v-${app.id}">${app.fixed ? app.fixed.version : app.soon ? 'Being tested' : 'Checking the newest version…'}${app.note ? ' · ' + app.note : ''}</div>
     <div class="actions"></div>`;
   const actions = el.querySelector('.actions');
   app.downloads.forEach((d, i) => {
@@ -218,7 +223,8 @@ function card(app, cat) {
     a.className = 'btn ' + (d.primary ? 'primary' : 'ghost') + ' off';
     a.id = `dl-${app.id}-${i}`;
     a.textContent = d.label;
-    a.href = '#';
+    a.href = d.href || '#';
+    if (d.href) a.classList.remove('off');
     actions.appendChild(a);
   });
   if (app.more) {
