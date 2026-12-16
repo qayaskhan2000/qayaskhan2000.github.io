@@ -61,7 +61,7 @@
   /* app cards */
   .cat-title { font-size: 22px; margin: 34px 0 14px; display: flex; align-items: center; gap: 10px; }
   .cat-title small { color: var(--muted); font-weight: 500; font-size: 14px; }
-  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .app { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; transition: transform .15s, border-color .15s; }
   .app:hover { transform: translateY(-3px); border-color: #34405a; }
   .app-head { display: flex; gap: 16px; align-items: center; }
@@ -199,7 +199,7 @@ function chip(key, label) {
   return b;
 }
 
-function card(app) {
+function card(app, cat) {
   const el = document.createElement('article');
   el.className = 'app';
   el.innerHTML = `
@@ -207,7 +207,7 @@ function card(app) {
       <img src="${app.icon}" alt="${app.name} icon" width="72" height="72">
       <div><h3>${app.name}</h3><div class="kind">${app.kind}</div></div>
     </div>
-    <div class="badges">${app.soon ? '<span class="badge soon">Coming soon</span>' : ''}${app.badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>
+    <div class="badges">${cat ? `<span class="badge new">${cat.label}</span>` : ''}${app.soon ? '<span class="badge soon">Coming soon</span>' : ''}${app.badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>
     <p>${app.text}</p>
     <ul>${app.points.map(p => `<li>${p}</li>`).join('')}</ul>
     <div class="version" id="v-${app.id}">${app.soon ? 'Being tested' : 'Checking the newest version…'}${app.note ? ' · ' + app.note : ''}</div>
@@ -236,7 +236,16 @@ function render() {
   chips.appendChild(chip('all', 'All apps'));
   CATEGORIES.forEach(c => chips.appendChild(chip(c.key, c.label)));
   list.innerHTML = '';
-  CATEGORIES.filter(c => current === 'all' || current === c.key).forEach(c => {
+  if (current === 'all') {
+    // every app side by side; each card says its category
+    const grid = document.createElement('div');
+    grid.className = 'apps';
+    CATEGORIES.forEach(c => APPS.filter(a => a.cat === c.key).forEach(a => grid.appendChild(card(a, c))));
+    list.appendChild(grid);
+    fillReleases();
+    return;
+  }
+  CATEGORIES.filter(c => current === c.key).forEach(c => {
     const apps = APPS.filter(a => a.cat === c.key);
     if (!apps.length) return;
     const h = document.createElement('h2');
