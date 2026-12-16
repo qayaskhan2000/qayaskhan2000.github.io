@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://qayaskhan2000.github.io/sitemap.xml
+Sitemap: https://saniosoft.github.io/sitemap.xml
