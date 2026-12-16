@@ -19,5 +19,8 @@ fetch('https://api.github.com/repos/qayaskhan2000/saniotv-updates/releases/lates
     document.getElementById('msg').textContent = 'Downloading ' + a.name + '…';
     location.href = a.browser_download_url;
   })
-  .catch(() => { document.getElementById('msg').textContent = 'Open the download page:'; });
+  .catch(() => fetch('https://qayaskhan2000.github.io/saniotv-updates/update.json?t=' + Date.now())
+    .then(r => r.json())
+    .then(u => { const x = u['tv']; location.href = 'https://github.com/qayaskhan2000/saniotv-updates/releases/download/v' + x.versionName + '/' + x.apk; }))
+  .catch(() => { location.href = 'https://github.com/qayaskhan2000/saniotv-updates/releases/latest'; });
 </script></body></html>

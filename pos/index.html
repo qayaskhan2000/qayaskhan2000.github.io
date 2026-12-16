@@ -19,5 +19,5 @@ fetch('https://api.github.com/repos/qayaskhan2000/sanio-pos/releases/latest')
     document.getElementById('msg').textContent = 'Downloading ' + a.name + '…';
     location.href = a.browser_download_url;
   })
-  .catch(() => { document.getElementById('msg').textContent = 'Open the download page:'; });
+  .catch(() => { location.href = 'https://github.com/qayaskhan2000/sanio-pos/releases/latest'; });
 </script></body></html>

@@ -158,7 +158,7 @@ const APPS = [
     icon: 'icons/saniotv.webp', badges: ['Android TV', 'Google TV', 'Phone', 'Free'],
     text: 'One app for Stremio addons, Pakistani and Turkish dramas, YouTube and live channels, made for the TV remote.',
     points: ['Picks a good link by itself and remembers your addon and language', 'Pakistani & Turkish dramas, YouTube and Music', 'TorBox, Real-Debrid and other debrid accounts', 'Updates by itself'],
-    repo: 'saniotv-updates',
+    repo: 'saniotv-updates', updateJson: 'saniotv-updates/update.json',
     downloads: [
       { label: '📺 Download for TV', match: n => n.includes('_tv_'), primary: true },
       { label: '📱 For phone', match: n => n.includes('_mobile_') }
@@ -251,14 +251,35 @@ function render() {
   fillReleases();
 }
 
+// an app with an update.json on this site: the release is described from it (used when GitHub is busy)
+function fromUpdateJson(app) {
+  if (!app.updateJson) return Promise.resolve(null);
+  return fetch(app.updateJson + '?t=' + Date.now()).then(r => r.json()).then(u => {
+    const v = u.tv && u.tv.versionName;
+    if (!v) return null;
+    const base = `https://github.com/${USER}/${app.repo}/releases/download/v${v}/`;
+    const assets = Object.values(u).filter(x => x && x.apk).map(x => ({ name: x.apk, browser_download_url: base + x.apk }));
+    return { tag_name: 'v' + v, published_at: '', assets };
+  }).catch(() => null);
+}
+
 // each app's newest release on GitHub: version, date and the download buttons
 const releases = {};
 function fillReleases() {
   APPS.filter(a => a.repo).forEach(app => {
     const apply = rel => {
       const v = document.getElementById('v-' + app.id);
-      if (!rel) { if (v) v.textContent = 'Download coming soon'; return; }
-      if (v) v.textContent = 'Version ' + rel.tag_name.replace(/^v/, '') + ' · ' + (rel.published_at || '').slice(0, 10) + (app.note ? ' · ' + app.note : '');
+      if (!rel) {
+        // GitHub did not answer (busy, or too many checks from this connection): the buttons open
+        // the newest release page instead, which always works
+        if (v) v.textContent = 'Newest version' + (app.note ? ' · ' + app.note : '');
+        app.downloads.forEach((d, i) => {
+          const a = document.getElementById(`dl-${app.id}-${i}`);
+          if (a && d.match) { a.href = `https://github.com/${USER}/${app.repo}/releases/latest`; a.classList.remove('off'); }
+        });
+        return;
+      }
+      if (v) v.textContent = 'Version ' + rel.tag_name.replace(/^v/, '') + (rel.published_at ? ' · ' + rel.published_at.slice(0, 10) : '') + (app.note ? ' · ' + app.note : '');
       app.downloads.forEach((d, i) => {
         const asset = d.match && (rel.assets || []).find(x => d.match(x.name));
         const a = document.getElementById(`dl-${app.id}-${i}`);
@@ -269,6 +290,7 @@ function fillReleases() {
     fetch(`https://api.github.com/repos/${USER}/${app.repo}/releases/latest`)
       .then(r => r.ok ? r.json() : null)
       .catch(() => null)
+      .then(rel => rel || fromUpdateJson(app))
       .then(rel => { releases[app.id] = rel; apply(rel); });
   });
 }
